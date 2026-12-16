@@ -1,0 +1,9 @@
+{
+  "upstream": "VrianCao/Uptimer",
+  "upstreamBranch": "master",
+  "releaseBranch": "upstream-release",
+  "workflow": "deploy.yml",
+  "verifiedRevision": "8fcbbe947716f85991bc67bfcd277ae8abc42361",
+  "verifiedApply": 49210408711,
+  "repository": "rzrcazk/Uptimer"
+}

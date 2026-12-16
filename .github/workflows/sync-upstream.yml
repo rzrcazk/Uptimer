@@ -1,0 +1,42 @@
+name: Sync Upstream
+
+on:
+  schedule:
+    - cron: '15 4 * * *'
+      timezone: Asia/Shanghai
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Check for a release, verify the deployed baseline, or sync and deploy
+        type: choice
+        options:
+          - check
+          - verify
+          - deploy
+        default: check
+
+concurrency:
+  group: uptimer-sync-and-deploy
+  cancel-in-progress: false
+
+permissions:
+  actions: write
+  contents: write
+
+jobs:
+  uptimer:
+    if: github.repository == 'rzrcazk/Uptimer' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 145
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the baseline or deploy an official release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPTIMER_DEPLOY_KEY: ${{ secrets.UPTIMER_DEPLOY_KEY }}
+          UPTIMER_RELEASE_TARGET: ${{ secrets.UPTIMER_RELEASE_TARGET }}
+          UPTIMER_AUTOMATION_ENABLED: ${{ vars.UPTIMER_AUTOMATION_ENABLED }}
+          UPTIMER_RUN_MODE: ${{ inputs.mode || 'scheduled' }}
+        run: python3 .github/uptimer-sync/uptimer.py
